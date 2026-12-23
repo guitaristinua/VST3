@@ -1,0 +1,19 @@
+name: Build VST3
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+      - run: cmake --build build --config Release --parallel
+      - run: cmake -E tar cf "${{ github.workspace }}/VocalChain.zip" --format=zip "Vocal Chain.vst3"
+        working-directory: build/VocalChain_artefacts/Release/VST3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VocalChain-${{ runner.os }}
+          path: VocalChain.zip
